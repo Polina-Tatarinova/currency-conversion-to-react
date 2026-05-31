@@ -13,26 +13,32 @@ function App() {
 
   const clickButton = () => {
     setRoosevelt('')
-    async function fetchServerData() {
-      try {
-        const responce = await fetch(CURRENCY_API);
-        if (!responce.ok) {
-          throw new Error(`Ошибка сервера: ${responce.status}`);
+
+    const cahe = localStorage.getItem('key')
+    if(cahe && Date.now-timestamp < 5*60){
+      return cahe
+    } else{
+      async function fetchServerData() {
+        try {
+          const responce = await fetch(CURRENCY_API);
+          if (!responce.ok) {
+            throw new Error(`Ошибка сервера: ${responce.status}`);
+          }
+          const data = await responce.json();
+          setCurrencyInformation(data.retes);
+          const rateForm = data.rates[fromСurrency];
+          const rateTo = data.rates[toСurrency];
+          const amount = parseFloat(enteringСurrency);
+          const converted = amount * (rateTo / rateForm);
+          setRoosevelt(converted.toFixed(2));
+          console.log("Полученные данные:", data.rates);
+        } catch (error) {
+          console.error("Ошибка при загрузке данных:", error);
         }
-        const data = await responce.json();
-        setCurrencyInformation(data.retes);
-        const rateForm = data.rates[fromСurrency];
-        const rateTo = data.rates[toСurrency];
-        const amount = parseFloat(enteringСurrency);
-        const converted = amount * (rateTo / rateForm);
-        setRoosevelt(converted.toFixed(2));
-        console.log("Полученные данные:", data.rates)
-      } catch (error) {
-        console.error("Ошибка при загрузке данных:", error);
       }
-      
+      fetchServerData();
     }
-    fetchServerData();
+    
   };
   return (
     <>
